@@ -73,3 +73,4 @@ df = pd.merge(df, user_avg_time, on="user_id", how="left")
 
 ### 五、 运行结果
 
+<img width="830" height="745" alt="bcc67db8-d150-4d7b-bcd1-a0c23a89b015" src="https://github.com/user-attachments/assets/2f461a86-bf72-479d-be73-25e69ecc679a" />
