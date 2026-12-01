@@ -63,7 +63,8 @@ $$\Vert{}\mathbf{q} - \mathbf{d}\Vert{}_2 = \sqrt{\sum_{i=1}^{n} (q_i - d_i)^2}$
 
 
 
-距离越小越相似；在向量已 L2 归一化的情况下，欧氏距离平方与余弦相似度存在单调对应关系（$\Vert{}\mathbf{q} - \mathbf{d}\Vert{}_2^2 = 2 - 2\cos(\mathbf{q}, \mathbf{d})$）。
+距离越小越相似；在向量已 L2 归一化的情况下，欧氏距离平方与余弦相似度存在单调对应关系（<img width="294" height="44" alt="3a3cebf7-43e8-4ec7-a72b-18b66319776d" src="https://github.com/user-attachments/assets/acc50e86-cad5-4d78-8ee6-bb3e15d3356d" />
+）。
 
 #### 2. 交叉编码器精排打分（Cross-Encoder Reranking）
 
