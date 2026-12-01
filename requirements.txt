@@ -3,6 +3,9 @@ nltk==3.10.3
 transformers==5.17.0
 faiss-cpu==1.15.1
 torch==2.14.0
+scikit-learn==1.7.2
+
+
 
 gensim==4.4.0
 jieba==0.42.1
@@ -13,4 +16,4 @@ TorchCRF==1.1.0
 sentence_transformers==6.0.1
 
 
-scikit-learn==1.7.2
+
