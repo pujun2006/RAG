@@ -73,6 +73,3 @@ Agent.py代码实现了一个最小可运行的 **Agentic RAG（智能体驱动�
 
 * **中文分词优化**：`scikit-learn` 默认的 `TfidfVectorizer` 按空格和标点切词，直接处理连续中文句子效果有限；若继续使用 TF-IDF 处理中文，通常需配合 `jieba` 分词或字符级 `analyzer="char"`，而在现代 RAG 中则会直接替换为支持中文的稠密向量模型（Dense Embedding）。
 * **决策模型升级**：示例中的 `plan_subqueries` 和改写逻辑由硬编码规则实现；在完整 Agent 架构中，这一层通常由支持 Function Calling / Tool Use 的大语言模型承担，由模型自主判断是否需要检索、如何改写查询词以及何时停止循环。
-
-[Document Similarity Search in NLP with Python Code](https://www.youtube.com/watch?v=JfMEUkCNfsc)
-This video walks through how TF-IDF vectorization and cosine similarity work together in Python to measure document similarity, which is the exact retrieval mechanism used in `VectorRetriever` above.
