@@ -55,7 +55,8 @@ $$\text{IP}(\mathbf{q}, \mathbf{d}) = \mathbf{q}^\top \mathbf{d} = \sum_{i=1}^{n
 
 
 
-当所有向量均经过 L2 归一化（$\Vert{}\mathbf{q}\Vert{}_2 = \Vert{}\mathbf{d}\Vert{}_2 = 1$）时，**点积在数学上等价于余弦相似度**，且无需在检索时重复做除法归一化，计算更快。
+当所有向量均经过 L2 归一化（<img width="184" height="39" alt="87e9e19e-aae4-4094-8330-a83011e69d7e" src="https://github.com/user-attachments/assets/3a884d94-9edb-4402-9805-a0f45c7e9963" />
+）时，**点积在数学上等价于余弦相似度**，且无需在检索时重复做除法归一化，计算更快。
 * **欧氏距离（L2 Distance）：** 衡量两点间的直线距离：
 
 $$\Vert{}\mathbf{q} - \mathbf{d}\Vert{}_2 = \sqrt{\sum_{i=1}^{n} (q_i - d_i)^2}$$
