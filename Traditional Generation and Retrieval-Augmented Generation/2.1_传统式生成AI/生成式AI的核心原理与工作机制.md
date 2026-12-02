@@ -7,7 +7,8 @@
 1. **概率建模与自回归分解**
 对于序列数据（如文本 Token 序列 $x = (x_1, x_2, \dots, x_T)$），联合概率分布可通过链式法则拆解为条件概率乘积：
 
-$$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{<t})$$
+<img width="469" height="110" alt="410c02dc-82c7-475b-952d-974dab2e8d19" src="https://github.com/user-attachments/assets/8683c5d4-ffd2-4c97-b49f-1f447e60d74b" />
+
 
 
 
