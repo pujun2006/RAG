@@ -9,3 +9,5 @@
 - [How RAG Models Work](./How%20RAG%20Models%20Work)
 ### 第四章：搭建一个简单的RAG系统
 - [Building a Simple RAG System](./Building%20a%20Simple%20RAG%20System)
+### 第五章：数据向量化与FAISS开发
+- [Data Vectorization and FAISS Development](./Data%20Vectorization%20and%20FAISS%20Development)
