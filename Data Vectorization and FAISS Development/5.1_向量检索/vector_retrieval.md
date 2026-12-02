@@ -61,7 +61,7 @@ matplotlib.use('TkAgg')  # 强制指定使用系统的 Tk 窗口渲染后端
 ---
 ### 四、 潜在问题与改进建议
 
-1. **函数内部依赖全局 `df**`：
+1. **函数内部依赖全局 `df`**：
 `search_by_similarity` 直接读取了外部变量 `df.iloc[idx]['text_id']`。如果后续更换数据集或把函数拆到其他模块，容易报错或取错标签。建议将 `text_ids`（或 `df`）作为参数显式传入函数。
 2. **余弦相似度函数命名易混淆**：
 `cosine_similarity_score` 返回的是**相似度**（越大越近），而 `euclidean_similarity` 返回的却是**距离**（越小越近）。在工程实践中，建议统一语义或明确命名（如 `calc_euclidean_distance` 与 `calc_cosine_similarity`）。
