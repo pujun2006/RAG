@@ -19,3 +19,5 @@
 - [Model Performance Tuning for Latency and Caching](./Model%20Performance%20Tuning%20for%20Latency%20and%20Caching)
 ### 第九章：企业文档问答系统
 - [Enterprise Document Q&A System](./Enterprise%20Document%20Q&A%20System)
+### 第十章：医疗文献检索与分析系统
+- [Medical Literature Search and Analysis System](./Medical%20Literature%20Search%20and%20Analysis%20System)
