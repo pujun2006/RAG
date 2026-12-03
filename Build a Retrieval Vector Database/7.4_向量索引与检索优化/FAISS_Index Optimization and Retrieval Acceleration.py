@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from sentence_transformers import SentenceTransformer
 
-# 1. 构造示例语料库（建议实际评测时扩充至数百~数千条同领域文本）
+# 1. 构造示例语料库（300 条同领域文本，满足 nbits=8 所需的 >=256 条训练样本）
 base_texts = [
     "Python编程的入门指南与基础语法。",
     "深度学习中的图像分类应用与基本原理。",
@@ -18,9 +18,8 @@ base_texts = [
     "使用FastAPI与Docker部署机器学习推理服务。",
 ]
 
-# 若样本量较少，可通过同领域变体扩充，确保训练样本充足且与检索向量同分布
 expanded_texts = []
-for i in range(40):
+for i in range(300):
     t = base_texts[i % len(base_texts)]
     expanded_texts.append(f"{t}（补充说明 #{i + 1}）")
 
@@ -34,7 +33,7 @@ model = SentenceTransformer("BAAI/bge-small-zh-v1.5")
 doc_embeddings = model.encode(
     df["text"].tolist(),
     normalize_embeddings=True,
-    batch_size=32,
+    batch_size=64,
     show_progress_bar=False,
 ).astype("float32")
 
@@ -71,7 +70,6 @@ def compute_recall_at_k(gt_indices: np.ndarray, pred_indices: np.ndarray, k_val:
 
 def benchmark_search(index, q_emb: np.ndarray, k_val: int, repeats: int = 20):
     """测量平均单次批量查询耗时（毫秒）。"""
-    # 预热一次，避免首次调用初始化干扰计时
     distances, indices = index.search(q_emb, k_val)
     start = time.perf_counter()
     for _ in range(repeats):
@@ -88,32 +86,30 @@ gt_distances, gt_indices, flat_ms = benchmark_search(flat_index, query_embedding
 print("=== 基线: IndexFlatIP (精确检索) ===")
 print(f"平均查询耗时: {flat_ms:.3f} ms | Recall@{k}: 1.0000")
 
-# 4. 量化索引：IVFPQ（使用同分布语料训练）
-# 注意：实际生产中 nlist 通常建议每桶至少有数十~数百条向量，训练样本应充分覆盖目标分布
-nlist = min(8, max(2, n_docs // 5))
+# 4. 量化索引：IVFPQ（使用同分布语料训练，样本量 300 >= 256）
+nlist = 8  # 粗聚类桶数
 m = 8      # 384 能被 8 整除，每个子向量 48 维
 nbits = 8  # 每个子空间 2^8 = 256 个聚类中心
 
 quantizer = faiss.IndexFlatIP(d)
 ivfpq_index = faiss.IndexIVFPQ(quantizer, d, nlist, m, nbits, faiss.METRIC_INNER_PRODUCT)
 
-# 用真实同分布向量训练（若语料库很大，可抽样如 5000~50000 条做 train）
 ivfpq_index.train(doc_embeddings)
 ivfpq_index.add(doc_embeddings)
 
 print("\n=== Step 1: IVFPQ 检索参数 (nprobe) 对比 ===")
-for nprobe in [1, 2, 4]:
+for nprobe in [1, 2, 4, 8]:
     ivfpq_index.nprobe = min(nprobe, nlist)
     pq_dists, pq_idxs, pq_ms = benchmark_search(ivfpq_index, query_embeddings, k)
     recall = compute_recall_at_k(gt_indices, pq_idxs, k)
     print(f"nprobe={ivfpq_index.nprobe} | 平均耗时: {pq_ms:.3f} ms | Recall@{k}: {recall:.4f}")
 
-# 展示 nprobe 最大档位下第一条查询的详细结果
+# 展示 nprobe=4 下第一条查询的详细结果
 ivfpq_index.nprobe = min(4, nlist)
 pq_dists, pq_idxs, _ = benchmark_search(ivfpq_index, query_embeddings, k, repeats=1)
-print(f"\n示例查询: '{query_texts[0]}' (IVFPQ)")
+print(f"\n示例查询: '{query_texts[0]}' (IVFPQ, nprobe={ivfpq_index.nprobe})")
 for rank in range(k):
-    idx = pq_idxs[0][rank]
+    idx = int(pq_idxs[0][rank])
     if idx != -1:
         row = df.iloc[idx]
         print(
@@ -124,7 +120,7 @@ for rank in range(k):
 # 5. 分片检索：IndexShards + IndexIDMap
 print("\n=== Step 2: IndexShards + IndexIDMap 分片检索 ===")
 num_shards = 2
-shard_index = faiss.IndexShards(d, threaded=True, successive_add=False)
+shard_index = faiss.IndexShards(d)
 shard_index.metric_type = faiss.METRIC_INNER_PRODUCT
 
 chunk_size = (n_docs + num_shards - 1) // num_shards
