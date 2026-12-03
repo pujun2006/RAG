@@ -21,3 +21,5 @@
 - [Enterprise Document Q&A System](./Enterprise%20Document%20Q&A%20System)
 ### 第十章：医疗文献检索与分析系统
 - [Medical Literature Search and Analysis System](./Medical%20Literature%20Search%20and%20Analysis%20System)
+### 第十一章：法律法规查询助手
+- [Legal and Regulatory Inquiry Assistant](./Legal%20and%20Regulatory%20Inquiry%20Assistant)
