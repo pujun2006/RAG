@@ -13,3 +13,5 @@
 - [Data Vectorization and FAISS Development](./Data%20Vectorization%20and%20FAISS%20Development)
 ### 第六章：文本检索增强与上下文构建
 - [Text Retrieval Augmentation and Context Construction](./Text%20Retrieval%20Augmentation%20and%20Context%20Construction)
+### 第七章：构建检索向量数据库
+- [Build a Retrieval Vector Database](./Build%20a%20Retrieval%20Vector%20Database)
