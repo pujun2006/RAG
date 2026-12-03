@@ -17,3 +17,5 @@
 - [Build a Retrieval Vector Database](./Build%20a%20Retrieval%20Vector%20Database)
 ### 第八章：针对延迟与缓存的模型性能调优
 - [Model Performance Tuning for Latency and Caching](./Model%20Performance%20Tuning%20for%20Latency%20and%20Caching)
+### 第九章：企业文档问答系统
+- [Enterprise Document Q&A System](./Enterprise%20Document%20Q&A%20System)
