@@ -25,8 +25,8 @@ FASSI_Build a vector database.py代码完整演示了基于 **SentenceTransforme
 
 * `SentenceTransformer("BAAI/bge-small-zh-v1.5")` 加载适配中文语义的嵌入模型。
 * `model.encode(...)` 设置 `batch_size=32` 进行批处理，提高吞吐并降低显存/内存峰值压力；`show_progress_bar=True` 显示编码进度。
-* `normalize_embeddings=True` 将每个向量的 L2 范数归一化为 1。数学上，当两个向量 u、v 均为单位向量（<img width="190" height="44" alt="54ba28de-be7f-4ada-9612-adaeb4864f3f" src="https://github.com/user-attachments/assets/6206f134-baf8-47ea-9615-96c0c2d659f7" />
-）时，它们的内积与余弦相似度相等：
+* `normalize_embeddings=True` 将每个向量的 L2 范数归一化为 1。数学上，当两个向量 u、v 均为单位向量<img width="210" height="33" alt="c53d0218-645b-42ef-90e5-2b486426813f" src="https://github.com/user-attachments/assets/d1232a30-5144-467e-b86e-a7a21796f500" />
+时，它们的内积与余弦相似度相等：
 
 $$\cos\theta = \frac{\mathbf{u} \cdot \mathbf{v}}{\Vert{}\mathbf{u}\Vert{}_2 \Vert{}\mathbf{v}\Vert{}_2} = \mathbf{u} \cdot \mathbf{v}$$
 
