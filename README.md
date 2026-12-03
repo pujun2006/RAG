@@ -16,4 +16,4 @@
 ### 第七章：构建检索向量数据库
 - [Build a Retrieval Vector Database](./Build%20a%20Retrieval%20Vector%20Database)
 ### 第八章：针对延迟与缓存的模型性能调优
-- [Model Performance Tuning for Latency and Caching](./Model%20Performance%20Tuning%20for%20Latenc%20an%20Caching)
+- [Model Performance Tuning for Latency and Caching](./Model%20Performance%20Tuning%20for%20Latency%20and%20Caching)
