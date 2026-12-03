@@ -7,13 +7,5 @@ scikit-learn==1.7.2
 sentence_transformers==6.1.0
 
 
-gensim==4.4.0
-jieba==0.42.1
-
-networkx==3.4.2
-torch_geometric==2.8.0.post1
-TorchCRF==1.1.0
-
-
 
 
