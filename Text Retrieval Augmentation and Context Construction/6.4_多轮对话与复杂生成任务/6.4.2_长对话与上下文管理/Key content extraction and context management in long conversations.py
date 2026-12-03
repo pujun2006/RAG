@@ -21,7 +21,7 @@ def count_messages_tokens(messages: list[dict]) -> int:
 
 
 def summarize_messages(older_messages: list[dict], prev_summary: str = "") -> str:
-    """将超出保留窗口的早期对话压缩为滚动摘要"""
+    """将超出保留窗口的早期对话增量压缩为滚动摘要"""
     history_lines = []
     if prev_summary:
         history_lines.append(f"此前摘要：{prev_summary}")
@@ -60,30 +60,38 @@ def build_managed_context(
     system_prompt: str,
     messages: list[dict],
     summary: str,
-    max_history_tokens: int = 260,
+    max_history_tokens: int = 320,
     keep_recent_turns: int = 2,
+    archive_batch_size: int = 2,
     retrieved_context: str = "",
 ) -> tuple[list[dict], list[dict], str]:
     """
     上下文管理器：
-    1. 保留最近 keep_recent_turns 轮（每轮含 user + assistant）完整消息，不从 Token 中间硬切；
-    2. 超出 max_history_tokens 时，把更早的消息归入滚动摘要；
-    3. 组装最终送入生成模型的 messages（可挂载 RAG 检索结果）。
+    1. 保留最近 keep_recent_turns 轮（每轮含 user + assistant）完整消息；
+    2. 当超出保留窗口的早期消息达到 archive_batch_size 条时，增量更新滚动摘要；
+    3. 当整体历史超过 max_history_tokens 时，从最旧的保留消息开始整条剔除兜底；
+    4. 组装最终送入生成模型的 messages（可挂载 RAG 检索结果）。
     """
     keep_count = keep_recent_turns * 2
     if len(messages) > keep_count:
         archivable = messages[:-keep_count]
         recent = messages[-keep_count:]
-        # 仅当近期消息本身加上摘要仍偏长或历史轮次较多时更新摘要
-        if count_messages_tokens(recent) + len(tokenizer.encode(summary)) > max_history_tokens:
+        if len(archivable) >= archive_batch_size:
             summary = summarize_messages(archivable, prev_summary=summary)
         messages = recent
 
-    # 若单靠 recent 仍超过预算，则从最旧的 recent 消息开始按整条剔除（始终至少保留最后 1 条 user）
+    # 若当前保留消息加上 system 与 summary 仍超出 Token 预算，则按整条剔除旧消息
     while len(messages) > 1:
         probe = [{"role": "system", "content": system_prompt}]
         if summary:
-            probe.append({"role": "system", "content": f"历史对话摘要：{summary}"})
+            probe.append({"role": "system", "content": f"【早期对话摘要】\n{summary}"})
+        if retrieved_context:
+            probe.append(
+                {
+                    "role": "system",
+                    "content": f"【参考知识库片段】\n{retrieved_context}\n请优先依据上述参考片段回答，历史对话仅用于理解上下文。",
+                }
+            )
         probe.extend(messages)
         if count_messages_tokens(probe) <= max_history_tokens:
             break
@@ -95,7 +103,6 @@ def build_managed_context(
             {"role": "system", "content": f"【早期对话摘要】\n{summary}"}
         )
     if retrieved_context:
-        # RAG 场景下将检索证据作为独立上下文块注入，与对话历史区分
         final_messages.append(
             {
                 "role": "system",
@@ -143,13 +150,14 @@ user_queries = [
 for turn_idx, query in enumerate(user_queries, start=1):
     conversation_history.append({"role": "user", "content": query})
 
-    # 如接入 RAG，可在此处先用 query + 近期上下文改写独立检索词，再查向量库填入 retrieved_context
+    # 如接入 RAG，可在此处先用 rolling_summary + 近期对话改写独立检索词，再查向量库填入 retrieved_context
     managed_msgs, conversation_history, rolling_summary = build_managed_context(
         system_prompt=system_prompt,
         messages=conversation_history,
         summary=rolling_summary,
         max_history_tokens=320,
         keep_recent_turns=2,
+        archive_batch_size=2,
         retrieved_context="",
     )
 
@@ -159,8 +167,12 @@ for turn_idx, query in enumerate(user_queries, start=1):
     print(f"=== 第 {turn_idx} 轮 ===")
     print("用户：", query)
     print("助手：", reply)
-    print(f"当前保留消息数：{len(conversation_history)} | 摘要长度：{len(rolling_summary)} 字符")
+    print(
+        f"当前保留消息数：{len(conversation_history)} | 摘要长度：{len(rolling_summary)} 字符"
+    )
+    if rolling_summary:
+        print(f"当前摘要：{rolling_summary}")
     print("-" * 40)
 
-print("\n=== 滚动摘要状态 ===")
+print("\n=== 最终滚动摘要状态 ===")
 print(rolling_summary or "（无）")
