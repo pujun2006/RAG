@@ -11,3 +11,5 @@
 - [Building a Simple RAG System](./Building%20a%20Simple%20RAG%20System)
 ### 第五章：数据向量化与FAISS开发
 - [Data Vectorization and FAISS Development](./Data%20Vectorization%20and%20FAISS%20Development)
+### 第六章：文本检索增强与上下文构建
+- [Text Retrieval Augmentation and Context Construction](./Text%20Retrieval%20Augmentation%20and%20Context%20Construction)
